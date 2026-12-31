@@ -2,85 +2,51 @@
 
 ## Description
 
-The goal of this project is to create a low-cost, Arduino-based pulse oximeter that measures and displays a user’s blood oxygen saturation (SpO₂) and heart rate (BPM) in real time. The device uses infrared (IR) and red light sensors to collect physiological data, processes it directly on the microcontroller, and outputs the results through the Serial Monitor. 
 
+The problem we are solving is the limited opportunities students have to learn how real medical devices work. Most medical equipment is too expensive or too complex to take apart and study. By creating a low-cost, easy-to-build Arduino pulse oximeter, this project helps teach students about biomedical technology. It gives students a real glimpse into the process of creating valuable medical equipment.
 ## Background
 
-### Arduino Data Processing
 
-This role developed and implemented the logic for identifying peaks and valleys in both the red and infrared (IR) light signals. The Arduino continuously collects sensor data, storing averaged samples from each LED in fixed-size arrays (`redValues[]` and `irValues[]`). To manage the limited memory of the microcontroller, the arrays function as circular buffers meaning that once they reach their maximum length, new samples overwrite the oldest ones. Parameters such as `MAX_SAMPLES` and `periods_stored` let users control how much data is captured in each period. This approach provides a memory-efficient way to maintain a live rolling window of data, similar to how real pulse oximeters update their readings continuously.
+This project focuses on creating a pulse oximeter using an Arduino microcontroller. A pulse oximeter is a device that is placed on a finger and uses pulsating LEDs to measure the amount of oxygen in a person’s blood. Through this project, we will learn how to design, build, and test this device. Furthermore, we will then show high school students how to build their own pulse oximeter using an Arduino microcontroller as well. Some scientific principles that relate to this project are electronics, programming, physiology, photoplethysmography, and analog signal processing. 
 
-### Arduino Data Analysis and Display
-
-This role handled the real-time calculation of blood oxygen saturation (SpO₂) and heart rate using the processed sensor data. After the Arduino verified that enough valid peaks and valleys were detected, the program computed the ratio of ratios (R) — a comparison of the AC (pulsating) and DC (baseline) components of the red and IR light signals. Using this ratio, SpO₂ was estimated with the linear model `SpO₂ = 110 − 25 × R`, producing realistic oxygen saturation values after calibration. The calculated results were displayed directly on the Serial Monitor with clear labels (ex. “Computed SpO₂: 97.25”), updating automatically each time a new data set was analyzed. Built-in safeguards prevent invalid calculations, such as divide-by-zero errors, ensuring stable and reliable readings during live operation.
-
-### Arduino Data Acquisition and Python Data Import and Visualization
-
-This role designed the system to acquire real sensor data in real time while minimizing electrical noise. During each cycle, the Arduino averages multiple analog readings over a 20 ms sampling window for both the red and IR LEDs. This temporal averaging helps stabilize noisy signals caused by ambient light or electrical interference. After acquisition, the Arduino prints each averaged pair of red and IR values in a comma-separated format (ex. `RED,512,IR,490`), which can later be copied directly from the Serial Monitor into a text file (`pulseox_data.txt`). The Python code `plot_data.py` reads this file, extracts the numeric values, and generates two labeled plots showing the measured SpO₂ and heart rate (BPM) over time. This role bridges the gap between embedded data acquisition and data visualization, allowing both real-time feedback during testing and post-analysis with Python.
 
 ## Features
 
-Our Arduino pulse oximeter system performs real-time measurement, analysis, and display of blood oxygen saturation (SpO₂) and heart rate (BPM). The device accomplishes this by:
-- Collecting live sensor data from red and infrared LEDs using an analog light sensor.
-- Averaging readings over a 20 ms window to reduce signal noise caused by environmental light.
-- Storing samples in circular arrays that automatically replace the oldest data as new values arrive.
-- Detecting peaks and valleys in both light signals to identify heartbeats and amplitude changes.
-- Computing the R ratio from the AC and DC components of the red and IR signals.
-- Estimating SpO₂ using a linear model (`SpO₂ = 110 – 25 × R`) and outputting the result with labeled readings to the Serial Monitor.
-- Exporting data in an easy-to-parse comma-separated format that can be read by the companion Python visualization script.
-
-This process replicates how a real medical pulse oximeter processes optical signals to monitor vital signs continuously and noninvasively.
+Our C milestone can calculate blood oxygen saturation, SP02, heartbeats per minute, BPM, and provides an online breadboard that can detect these values, simulating a pulse oximeter. This allows for This allows for testing and validation of our algorithm in a virtual environment before moving to physical hardware implementation.
+This paves a clear path for our next steps: we will transfer this programming to a physical breadboard using real sensors and components, allowing us to collect live data, verify hardware functionality, and ensure accurate readings under real-world conditions.
 
 ## Usage
 
-### Hardware Setup
-The system consists of an Arduino board, one red LED, one infrared LED, and an analog ambient light sensor. The LEDs are powered through digital pins, and the sensor reads reflected light intensity through analog input `A0`.
-![TinkerCAD Schematic View](Pulse_Oximeter_Circuit_Schematic.png "TinkerCAD Schematic View")
-![Assembled System](Breadboard_Connection.png "Assembled System")
+### Red Peak and Valley Detection
 
+The function `find_peaks_valleys.py`, written by Divine, takes a list of red light data and outputs two lists, a list of all the `peaks` of the data and a list of all the `valleys` of the data. The expeced output is a list of maximum red light readings and minimum red light readings which will be used to calculate blood oxygen saturation and heart rate in beats per miute by the `calcs.py` functions.
 
-### Running the Arduino Program
-1. Connect your Arduino to your computer via USBC or USB
-2. Open the Arduino IDE and load the project file located at: pulse_ox-1-sec002/b_milestone/b_milestone.ino
-3. Verify and upload the sketch to your board
-4. Open the Serial Monitor (9600 baud). You should see continuous lines of data in this format:  
-  RED,512,IR,490  
-RED,520,IR,495   
-...  
-Computed SPO2: 97.25
-5. Once the data is printed, copy the Serial Monitor output into a text file named `pulseox_data.txt`
+### IR Peak and Valley Detection
+The `ir_led.py` function, written by Alessandra, is called by the `calcs.py` function. To run it, you need to imput a list of data. This data will be strings of numbers, the values of the IR at given times throughout the light sensing. Running the function with this list sorts the values into `peaks` and `valleys`, where each value in the list is compared to 30 values before the test value and 30 values after the test value. This ensures that it is one of the absolute minimums or maximums in the graph. If the test value is the greatest out of the 81 values, it is classified as a peak, added to the `IRmax` list and returned. If the test value is the lowest out of the 81 values, it is classified as a valley, added to the `IRmin` list and returned.
 
-### Visualizing Data in Python
+### Heart Rate and Blood Oxygen Saturation Calculations
 
-Use the provided `plot_data.py` file to plot the exported SpO₂ and BPM data. Do this by running the `plot_data.py` function in terminal. This code parses the Arduino output file and displays two subplots:
-- Top Plot: Blood oxygen saturation (%) over time
-- Bottom Plot: Heart rate (BPM) over time
-
+The Calcs program takes in all the peaks and valleys returned from the `ir_led` and `red_led` programs to calculate SpO₂. In addition, it uses the time data from when the peaks and valleys occur within the dataset to calculate the `average_period`. From this, the heartbeats per minute (`BPM`) are then calculated using the average period.
 
 ## Testing
 
-Testing was performed in three main stages to ensure both functional accuracy and reliability:
+We are testing two cases: one with regular time intervals and clean, easy-to-read data, and another with more irregular and unfiltered data. These test cases are valid because they demonstrate how our project performs under both normal and less ideal conditions. For both sets of data, we tested the peak and valley finding functions by running them on the set of data and seeing if the number of peaks and valleys in the oputputted list were equal to the actual number of peaks and valleys in the data. For example, the data set for `red_1` had 7 peaks and 6 valleys, so we made sure the function `find_peaks_valleys` output 7 peaks and 6 valleys that are the same values as in the original data. We know the output is correct for the amount of peaks and valleys because we compared our numerical results with the visual graph and confirmed it's accuracy.  In phase 2, we plan to make our peak and valley finding more accurate by being able to smooth the data using a python library before finding the peaks and valleys. 
+When testing the accuracy of the BPM and the SpO₂ values, we printed the results of the calculations and compared them to what is considered a resonable range for BPM, 60 to 100, and SpO₂, 95% to 100%. If the numbers were within the range, we considered the function to be accurate. After recieving feedback for the milestone, we are comparing the calculation values to the exact value they should be: data set 1 = ~80 BPM and ~95% SpO₂, data set 2 = ~144 BPM and ~98% SpO₂. 
 
-- Signal Sampling Verification: We confirmed that the analog readings from the IR and red LEDs changed predictably when a fingertip was placed over the sensor and responded appropriately to variations in ambient light. The readings remained stable and consistent across repeated trials, with minimal noise or drift. In addition to verifying the signal itself, we also tested the hardware to ensure that the wiring, LEDs, and photodiodes were functioning properly. During testing, we adjusted or replaced LEDs when necessary to improve signal clarity and overall accuracy. We further examined how variations in finger position, pressure, and distance from the sensor affected the signal amplitude and stability. These tests verified that both the hardware and sampling processes were operating reliably, establishing a strong foundation for accurate SpO₂ and BPM calculations in later analysis.
+## Roadmap
 
-- Peak and Valley Detection: We verified that the Arduino correctly identified peaks and valleys in both the red and IR datasets by comparing the detected counts with visual plots of the same data. We also conducted noise and sensitivity tests to evaluate the robustness of our system and ensure reliable performance under varying conditions. Additionally, the accuracy of our peak and valley detection was also validated through the calculation stage, since these values were directly used to determine BPM and SpO₂ measurements.
+In phase 2, the B milestone, the team plans on aquiring real data from ourselves and being able to accurately interpret our SP02. Additionally, building an accurate arduino board that can precisely read the different light values and store them in the ambient light sensor.
 
-- SpO₂ and BPM Calculation: The calculated SpO₂ readings and heart rate values were compared to established physiological ranges (SpO₂: 95–100%, BPM: 60–100). To further validate accuracy, our device’s results were compared against a commercial pulse oximeter. The measured values closely matched those from the reference device, demonstrating consistent accuracy and reliability in our system’s performance.
+## Sprint Spreadsheet
+Group sprint tracker:
+https://docs.google.com/spreadsheets/d/1XIY4MDFaR6hKzzoO6vm4WhcAjP3rz90g8-_kXYk5BXg/edit?gid=0#gid=0
 
-Video Demonstration:
-https://warpwire.duke.edu/w/fx8JAA/
+## Arduino
+Arduino sketch in TinkerCAD: 
+https://www.tinkercad.com/things/l5KjIqguhKh/editel?sharecode=yrechNrfvnaPcVbKj8-RSMID1t8iemZ0gyViuh58ZTs
 
 ## Authors and Acknowledgment
 
 Authors: Jose Gutierrez, Divine Musonza, Ali Bruder 
 
-The team would like to acknowledge Conner Bolen and Dr. Pastorino for their support in completing the B milestone.
-
-## AI Use Statement
-
-Generative AI (ChatGPT) was used to support our learning process and improve documentation quality. Specifically, AI was used to:
-- Help us understand fundamental Arduino programming concepts, such as variable types, loop structures, and syntax conventions.
-- Clarify the purpose and proper use of specific Arduino functions, such as pinMode(), digitalWrite(), and analogRead().
-- Explain common C++ operators (for example, how the increment operator ++ increases a variable by one) and the difference between prefix (++x) and postfix (x++) usage.
-
-No AI-generated code was copied or implemented directly into our Arduino or Python files. All final programming logic was written and tested independently by our team, in full accordance with the PulseOx B Milestone AI policy.
+The team would like to acknowledge Dr. Pastorino for his support in completing the C milestone.
