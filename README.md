@@ -1,4 +1,4 @@
-# Pulseox
+# Pulse Oximeter
 
 ## Description
 
