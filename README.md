@@ -68,7 +68,7 @@ Testing was performed in three main stages to ensure both functional accuracy an
 - SpO₂ and BPM Calculation: The calculated SpO₂ readings and heart rate values were compared to established physiological ranges (SpO₂: 95–100%, BPM: 60–100). To further validate accuracy, our device’s results were compared against a commercial pulse oximeter. The measured values closely matched those from the reference device, demonstrating consistent accuracy and reliability in our system’s performance.
 
 Video Demonstration:
-https://warpwire.duke.edu/w/fx8JAA/
+[https://drive.google.com/file/d/1-SCU_iw74Pot5iIAdSDNj6FZZNcKunwA/view?usp=sharing]
 
 ## Authors and Acknowledgment
 
